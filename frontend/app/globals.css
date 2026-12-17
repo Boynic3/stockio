@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f7f1e1;
+  --ink: #181a19;
+  --brand: #5a3cf0;
+  --lime: #bfe23a;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-brand: var(--brand);
+  --color-lime: var(--lime);
+  --font-sans: var(--font-league-spartan);
+  --font-display: var(--font-league-spartan);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-league-spartan), system-ui, sans-serif;
+}

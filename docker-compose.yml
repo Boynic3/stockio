@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stockio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stockio
+      POSTGRES_PASSWORD: stockio
+      POSTGRES_DB: stockio
+    ports:
+      - "5432:5432"
+    volumes:
+      - stockio_pgdata:/var/lib/postgresql/data
+
+volumes:
+  stockio_pgdata:
