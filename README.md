@@ -2,7 +2,10 @@
 
 Marketplace web para divulgação de lojas, catálogo de produtos, categorias hierárquicas, avaliações e comentários.
 
-Projeto desenvolvido durante o processo trainee da **CJR** (empresa júnior de computação da Universidade de Brasília), a partir de uma especificação comum às equipes participantes; este repositório reúne a versão construída pela nossa equipe (backend e frontend integrados em uma vitrine única).
+Projeto desenvolvido durante o processo trainee da **CJR** (empresa júnior de computação da Universidade de Brasília), a partir de uma especificação comum às equipes participantes; este repositório reúne a versão construída pela nossa equipe (backend e frontend integrados em uma vitrine única). Para consultar o histórico completo de commits, branches e desenvolvimento original, acesse os dois repositórios originais:
+
+- **Backend original:** [cauamc2006-sketch/back-PT-2026-2](https://github.com/cauamc2006-sketch/back-PT-2026-2)
+- **Frontend original:** [cauamc2006-sketch/front-PT-2026-2](https://github.com/cauamc2006-sketch/front-PT-2026-2)
 
 ## Equipe
 
@@ -169,8 +172,10 @@ A aplicação web ficará disponível em `http://localhost:3000`.
 
 ## Repositórios originais
 
-- Backend: https://github.com/cauamc2006-sketch/back-PT-2026-2
-- Frontend: https://github.com/cauamc2006-sketch/front-PT-2026-2
+Para consultar o histórico original de commits, branches e pull requests da equipe durante o processo trainee da CJR:
+
+- **Backend:** [cauamc2006-sketch/back-PT-2026-2](https://github.com/cauamc2006-sketch/back-PT-2026-2)
+- **Frontend:** [cauamc2006-sketch/front-PT-2026-2](https://github.com/cauamc2006-sketch/front-PT-2026-2)
 
 ## Contexto e aprendizados
 
