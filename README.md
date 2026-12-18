@@ -60,7 +60,7 @@ Frontend (Next.js / React - porta 3000)
    └─► Clientes HTTP (fetch + Bearer JWT em frontend/lib/)
           └─► Backend REST API (NestJS - porta 3001)
                  └─► Prisma ORM (backend/prisma/schema.prisma)
-                        └─► PostgreSQL (porta 5432)
+                        └─► PostgreSQL (porta 5433 no Docker / 5432 local)
 ```
 
 Arquivos enviados pelos endpoints de upload de loja e produto são armazenados localmente em `backend/uploads/` e servidos estaticamente pelo Express em `/uploads/`.
@@ -103,9 +103,7 @@ Certifique-se de que o **Docker Desktop** esteja aberto e em execução (`Engine
 docker compose up -d
 ```
 
-Isso sobe um container PostgreSQL local na porta `5432` com usuário, senha e banco fictícios definidos em `docker-compose.yml` (os mesmos usados no `backend/.env.example`).
-
-> **Atenção se você já tiver PostgreSQL instalado na máquina:** se outro PostgreSQL já estiver usando a porta `5432`, o Prisma pode conectar no banco local errado e falhar com `P1000: Authentication failed`. Nesse caso, pare o serviço local do PostgreSQL antes de usar o Docker, ou siga pela **Opção B**.
+Isso sobe um container PostgreSQL local na porta `5433` (evitando conflito caso você já tenha outro PostgreSQL rodando na porta padrão `5432`), com usuário, senha e banco fictícios definidos em `docker-compose.yml` (os mesmos usados no `backend/.env.example`).
 
 #### Opção B — Sem Docker (PostgreSQL local)
 1. Crie um banco vazio no seu PostgreSQL local (ex.: `CREATE DATABASE stockio;`).
@@ -163,15 +161,15 @@ A aplicação web ficará disponível em `http://localhost:3000`.
 
 - **`failed to connect to the docker API` / `dockerDesktopLinuxEngine`:** o Docker Desktop está fechado ou ainda iniciando. Abra o Docker Desktop, aguarde o status `Engine running` e rode `docker compose up -d` novamente.
 - **`Error: P1000: Authentication failed` no `prisma migrate deploy`:**
-  - Se estiver usando **Docker**, provavelmente já existe um PostgreSQL local ocupando a porta `5432` (no Windows, ex.: `Stop-Service postgresql-x64-18` em PowerShell como Administrador) ou você subiu o container com outro usuário/volume antigo.
-  - Se estiver usando **PostgreSQL local (Opção B)**, confira usuário, senha e nome do banco na `DATABASE_URL` do arquivo `backend/.env`.
+  - Se estiver usando **Docker (Opção A)**, confirme que o `backend/.env` está usando a porta `5433` (`postgresql://stockio:stockio@localhost:5433/stockio?schema=public`) conforme o `backend/.env.example`, e que o container `stockio-postgres` está ativo (`docker ps`).
+  - Se estiver usando **PostgreSQL local (Opção B)**, confira usuário, senha, porta (`5432`) e nome do banco na `DATABASE_URL` do arquivo `backend/.env`.
 - **Frontend carrega, mas não lista produtos:** confirme que o backend está rodando em `http://localhost:3001`, que `frontend/.env.local` aponta para `NEXT_PUBLIC_API_URL=http://localhost:3001` e que o comando `npm run seed` foi executado no backend.
 
 ## Variáveis de ambiente
 
 | Variável | Onde é usada | Finalidade | Exemplo fictício |
 |---|---|---|---|
-| `DATABASE_URL` | `backend/.env` | String de conexão do PostgreSQL para o Prisma | `postgresql://stockio:stockio@localhost:5432/stockio?schema=public` |
+| `DATABASE_URL` | `backend/.env` | String de conexão do PostgreSQL para o Prisma | `postgresql://stockio:stockio@localhost:5433/stockio?schema=public` |
 | `JWT_SECRET` | `backend/.env` | Chave secreta usada na assinatura e validação de tokens JWT | `troque-esta-chave-em-ambiente-local` |
 | `PORT` | `backend/.env` | Porta HTTP do servidor NestJS | `3001` |
 | `NEXT_PUBLIC_API_URL` | `frontend/.env.local` | URL base da API consumida pelo frontend | `http://localhost:3001` |
@@ -190,13 +188,17 @@ A aplicação web ficará disponível em `http://localhost:3000`.
 
 ## Prints
 
-### Tela de login
+### Feed principal (`/`)
+![Feed principal do STOCK.IO](docs/screenshots/home.png)
+
+### Catálogo de produtos (`/produtos`)
+![Catálogo de produtos do STOCK.IO](docs/screenshots/produtos.png)
+
+### Tela de login (`/login`)
 ![Tela de login do STOCK.IO](docs/screenshots/login.png)
 
-### Tela de cadastro
+### Tela de cadastro (`/cadastro`)
 ![Tela de cadastro do STOCK.IO](docs/screenshots/cadastro.png)
-
-> Os prints das telas dinâmicas com dados do catálogo (feed principal, produtos, lojas e perfil autenticado) serão adicionados em [`docs/screenshots/`](docs/screenshots/) após execução local completa com banco PostgreSQL populado.
 
 ## Repositórios originais
 
