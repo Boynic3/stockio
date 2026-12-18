@@ -90,17 +90,32 @@ stockio-vitrine/
 
 ### Pré-requisitos
 - Node.js (v22+ recomendado) e `npm`
-- PostgreSQL local ou Docker (para subir o banco via `docker-compose.yml`)
+- **Docker Desktop** (forma mais rápida) **ou** **PostgreSQL** instalado localmente
 
-### 1. Banco de dados (opcional via Docker)
+### 1. Banco de dados
 
-Na raiz do repositório:
+Escolha **uma** das opções abaixo:
+
+#### Opção A — Com Docker (recomendado)
+Certifique-se de que o **Docker Desktop** esteja aberto e em execução (`Engine running`), e execute na raiz do repositório:
 
 ```bash
 docker compose up -d
 ```
 
-Isso sobe um container PostgreSQL local na porta `5432` com usuário, senha e banco fictícios definidos em `docker-compose.yml`.
+Isso sobe um container PostgreSQL local na porta `5432` com usuário, senha e banco fictícios definidos em `docker-compose.yml` (os mesmos usados no `backend/.env.example`).
+
+> **Atenção se você já tiver PostgreSQL instalado na máquina:** se outro PostgreSQL já estiver usando a porta `5432`, o Prisma pode conectar no banco local errado e falhar com `P1000: Authentication failed`. Nesse caso, pare o serviço local do PostgreSQL antes de usar o Docker, ou siga pela **Opção B**.
+
+#### Opção B — Sem Docker (PostgreSQL local)
+1. Crie um banco vazio no seu PostgreSQL local (ex.: `CREATE DATABASE stockio;`).
+2. Ao configurar o `backend/.env` no passo seguinte, ajuste `DATABASE_URL` com o seu usuário, senha, porta e nome do banco local:
+
+```env
+DATABASE_URL="postgresql://SEU_USUARIO:SUA_SENHA@localhost:5432/stockio?schema=public"
+```
+
+*(Opcionalmente, os scripts SQL de referência também estão disponíveis em `backend/database/modelo_bd.sql` e `backend/database/seeds.sql`.)*
 
 ### 2. Backend (`http://localhost:3001`)
 
@@ -109,17 +124,20 @@ cd backend
 npm install
 ```
 
-Crie o arquivo `backend/.env` a partir de `backend/.env.example`:
+Crie o arquivo `backend/.env` a partir do modelo:
 
 ```bash
+# Linux/macOS/Git Bash/PowerShell
 cp .env.example .env
 ```
 
-Aplique as migrations, gere o cliente Prisma, execute o seed (opcional) e inicie em modo de desenvolvimento:
+*(No Prompt de Comando do Windows / CMD, use `copy .env.example .env`.)*
+
+Gere o cliente Prisma, aplique as migrations, popule o banco com dados iniciais (opcional, mas recomendado para ver categorias, lojas e produtos) e inicie a API:
 
 ```bash
-npx prisma migrate deploy
 npx prisma generate
+npx prisma migrate deploy
 npm run seed
 npm run start:dev
 ```
@@ -137,7 +155,17 @@ cp .env.example .env.local
 npm run dev
 ```
 
+*(No CMD do Windows, use `copy .env.example .env.local`.)*
+
 A aplicação web ficará disponível em `http://localhost:3000`.
+
+### Solução de problemas comuns
+
+- **`failed to connect to the docker API` / `dockerDesktopLinuxEngine`:** o Docker Desktop está fechado ou ainda iniciando. Abra o Docker Desktop, aguarde o status `Engine running` e rode `docker compose up -d` novamente.
+- **`Error: P1000: Authentication failed` no `prisma migrate deploy`:**
+  - Se estiver usando **Docker**, provavelmente já existe um PostgreSQL local ocupando a porta `5432` (no Windows, ex.: `Stop-Service postgresql-x64-18` em PowerShell como Administrador) ou você subiu o container com outro usuário/volume antigo.
+  - Se estiver usando **PostgreSQL local (Opção B)**, confira usuário, senha e nome do banco na `DATABASE_URL` do arquivo `backend/.env`.
+- **Frontend carrega, mas não lista produtos:** confirme que o backend está rodando em `http://localhost:3001`, que `frontend/.env.local` aponta para `NEXT_PUBLIC_API_URL=http://localhost:3001` e que o comando `npm run seed` foi executado no backend.
 
 ## Variáveis de ambiente
 
